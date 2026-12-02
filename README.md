@@ -1,6 +1,6 @@
 # ERP Café Aroma
 
-Módulo de productos e inventario · AA2-EV02: Formularios HTML, servlets y JSP.
+Módulo de productos e inventario · AA3-EV01: Aplicación web con Spring Boot.
 
 Aprendiz: Javier Andres Guerrero Toro · Ficha 3336092 · SENA.
 
@@ -23,6 +23,7 @@ Cada evidencia tiene una rama con el código correspondiente:
 - `core`
 - `jdbc-cli`
 - `web-servlets`
+- `web-spring`
 
 `core` conserva las entidades, las validaciones y el acceso JDBC. Las existencias
 permanecen en `inventario`, separadas de los datos comerciales de `producto`.
