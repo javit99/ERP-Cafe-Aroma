@@ -1,0 +1,11 @@
+target/
+.idea/
+.vscode/
+*.log
+data/
+.env*
+!.env.example
+*.mv.db
+*.trace.db
+artifacts/
+node_modules/
