@@ -17,7 +17,10 @@ public class SecurityConfig {
                 User.withUsername("empleado@cafearoma.co").password("{bcrypt}" + hash).roles("EMPLOYEE").build());
     }
     @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
-        return http.authorizeHttpRequests(auth -> auth.requestMatchers("/assets/**", "/login", "/error").permitAll().anyRequest().hasRole("ADMIN"))
+        return http.authorizeHttpRequests(auth -> auth.requestMatchers("/assets/**", "/catalogo/**", "/api/v1/csrf", "/login", "/error").permitAll().anyRequest().hasRole("ADMIN"))
+                .exceptionHandling(errors -> errors.defaultAuthenticationEntryPointFor(
+                        (request, response, failure) -> response.setStatus(401),
+                        request -> request.getServletPath().startsWith("/api/v1/")))
                 .formLogin(login -> login.loginPage("/login").usernameParameter("email").defaultSuccessUrl("/productos", true).permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
                 .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'")))

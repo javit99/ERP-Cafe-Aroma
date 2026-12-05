@@ -1,0 +1,528 @@
+{
+  "info": {
+    "name": "Café Aroma | AA5-EV04 · API del catálogo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Token CSRF de acceso",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/csrf",
+        "description": "Establece la sesión previa y recupera el token CSRF.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Token disponible\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty);",
+              "pm.collectionVariables.set(\"csrf\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Inicio de sesión",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/login",
+        "description": "Inicia la sesión de administrador. Conserva JSESSIONID.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "admin@cafearoma.co"
+            },
+            {
+              "key": "password",
+              "value": "{{claveApp}}"
+            },
+            {
+              "key": "_csrf",
+              "value": "{{csrf}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 302\", () => pm.response.to.have.status(302));",
+              "pm.test(\"Redirección de acceso correcto\", () => pm.expect(pm.response.headers.get(\"Location\")).to.match(/\\/productos$/));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      }
+    },
+    {
+      "name": "03 Sesión autenticada",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/sesion",
+        "description": "Comprueba la sesión activa.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Sesión administrativa\", () => pm.expect(pm.response.json().usuario).to.eql(\"admin@cafearoma.co\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Token CSRF para operaciones",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/csrf",
+        "description": "Recupera el token de la sesión autenticada.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"csrf\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Categorías",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/categorias",
+        "description": "Consulta categorías y selecciona una para el registro de prueba.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+              "const categorias = pm.response.json();",
+              "pm.test(\"Hay categorías habilitadas\", () => pm.expect(categorias).to.be.an(\"array\").that.is.not.empty);",
+              "pm.collectionVariables.set(\"idCategoria\", String(categorias[0].id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Crear producto",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/productos",
+        "description": "Registra un producto y crea su inventario inicial en cero.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryId\": \"{{idCategoria}}\",\n  \"code\": \"{{codigo}}\",\n  \"name\": \"Café de prueba\",\n  \"description\": \"Prueba del catálogo\",\n  \"unit\": \"unidad\",\n  \"price\": \"15000.50\",\n  \"minimumStock\": \"3\",\n  \"active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"codigo\", \"POSTMAN-\" + pm.variables.replaceIn(\"{{$guid}}\").slice(0, 8).toUpperCase());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 201\", () => pm.response.to.have.status(201));",
+              "const p = pm.response.json();",
+              "pm.test(\"Código, nombre y stock inicial\", () => { pm.expect(p.code).to.eql(pm.collectionVariables.get(\"codigo\")); pm.expect(p.name).to.eql(\"Café de prueba\"); pm.expect(p.currentStock).to.eql(0); });",
+              "pm.collectionVariables.set(\"idProducto\", String(p.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Buscar por código",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/productos?q={{codigo}}",
+        "description": "Lista por texto y admite filtro de fechas.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Solo coincide el producto de prueba\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(1); pm.expect(r[0].code).to.eql(pm.collectionVariables.get(\"codigo\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Consultar por ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/productos/{{idProducto}}",
+        "description": "Devuelve los datos de una referencia.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Identificador correcto\", () => pm.expect(String(pm.response.json().id)).to.eql(pm.collectionVariables.get(\"idProducto\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Actualizar producto",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/productos/{{idProducto}}",
+        "description": "Edita el precio y conserva las existencias.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryId\": \"{{idCategoria}}\",\n  \"code\": \"{{codigo}}\",\n  \"name\": \"Café de prueba\",\n  \"description\": \"Prueba del catálogo\",\n  \"unit\": \"unidad\",\n  \"price\": \"16000.00\",\n  \"minimumStock\": \"3\",\n  \"active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Precio actualizado\", () => pm.expect(pm.response.json().price).to.eql(16000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Consultar inventario",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/inventario",
+        "description": "Consulta existencias, mínimo y condición de alerta.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Producto bajo el stock mínimo\", () => { const p = pm.response.json().find(x => x.code === pm.collectionVariables.get(\"codigo\")); pm.expect(p.belowMinimum).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Rechazar precio negativo",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/productos",
+        "description": "Ejercita la validación del precio.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryId\": \"{{idCategoria}}\",\n  \"code\": \"{{codigo}}\",\n  \"name\": \"Café de prueba\",\n  \"description\": \"Prueba del catálogo\",\n  \"unit\": \"unidad\",\n  \"price\": \"-10\",\n  \"minimumStock\": \"3\",\n  \"active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Mensaje de precio\", () => pm.expect(pm.response.json().mensaje).to.include(\"precio\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Rechazar código inválido",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/productos",
+        "description": "Ejercita los caracteres permitidos.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryId\": \"{{idCategoria}}\",\n  \"code\": \"EV@PRUEBA\",\n  \"name\": \"Café de prueba\",\n  \"description\": \"Prueba del catálogo\",\n  \"unit\": \"unidad\",\n  \"price\": \"15000.50\",\n  \"minimumStock\": \"3\",\n  \"active\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Mensaje de código\", () => pm.expect(pm.response.json().mensaje).to.include(\"código\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Rechazar rango de fechas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/productos?from=2026-12-02&to=2026-12-01",
+        "description": "Verifica coherencia de las fechas.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Mensaje de fechas\", () => pm.expect(pm.response.json().mensaje).to.include(\"fecha inicial\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Eliminar producto",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/productos/{{idProducto}}",
+        "description": "Elimina el producto de prueba sin existencias ni movimientos.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Confirmar eliminación",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/productos/{{idProducto}}",
+        "description": "Comprueba que el recurso eliminado ya no existe.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "claveApp",
+      "value": ""
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "idCategoria",
+      "value": ""
+    },
+    {
+      "key": "codigo",
+      "value": ""
+    },
+    {
+      "key": "idProducto",
+      "value": ""
+    }
+  ]
+}

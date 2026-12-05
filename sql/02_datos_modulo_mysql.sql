@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 USE erp_cafe_aroma;
 INSERT IGNORE INTO categoria(nombre,descripcion) VALUES ('Bebidas','Café y bebidas de la casa'),('Panadería','Productos de panadería');
 INSERT IGNORE INTO producto(id_categoria,codigo,nombre,descripcion,unidad_medida,precio_venta,stock_minimo)

@@ -9,3 +9,6 @@ data/
 *.trace.db
 artifacts/
 node_modules/
+
+# Compilación local de React integrada con Spring Boot
+/web-spring/src/main/resources/static/catalogo/
