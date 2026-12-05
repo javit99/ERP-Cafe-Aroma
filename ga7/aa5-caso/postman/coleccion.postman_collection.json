@@ -1,0 +1,263 @@
+{
+  "info": {
+    "name": "Café Aroma | AA5-EV02 · Registro y autenticación",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Registro válido",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/registro",
+        "description": "Registra una cuenta de prueba y devuelve el usuario.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"{{claveCaso}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"usuario\", \"sena_\" + pm.variables.replaceIn(\"{{$guid}}\").slice(0, 12));",
+              "pm.collectionVariables.set(\"claveCaso\", \"Ensayo!\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Registro confirmado y sin contraseña en la respuesta\", () => { const r = pm.response.json(); pm.expect(r.usuario).to.eql(pm.collectionVariables.get(\"usuario\")); pm.expect(r).not.to.have.property(\"contrasena\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Inicio de sesión correcto",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/login",
+        "description": "Valida las credenciales registradas.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"{{claveCaso}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Autenticación confirmada\", () => pm.expect(pm.response.json().mensaje).to.eql(\"Autenticación satisfactoria.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Contraseña incorrecta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/login",
+        "description": "Rechaza una contraseña incorrecta.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"{{claveCaso}}-incorrecta\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error de autenticación\", () => pm.expect(pm.response.json().mensaje).to.eql(\"Error en la autenticación.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Usuario duplicado",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/registro",
+        "description": "Protege la unicidad del nombre de usuario.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"{{claveCaso}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Campos inválidos",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/registro",
+        "description": "Verifica formato de usuario y longitud de la contraseña.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"@\",\n  \"contrasena\": \"corta\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Usuario inexistente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/login",
+        "description": "Devuelve un error genérico para credenciales no válidas.",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}-ausente\",\n  \"contrasena\": \"{{claveCaso}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Estado HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8091"
+    },
+    {
+      "key": "usuario",
+      "value": ""
+    },
+    {
+      "key": "claveCaso",
+      "value": ""
+    }
+  ]
+}
