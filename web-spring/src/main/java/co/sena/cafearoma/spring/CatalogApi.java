@@ -6,7 +6,7 @@ import co.sena.cafearoma.model.ProductInput;
 import co.sena.cafearoma.service.ProductService;
 import co.sena.cafearoma.service.ValidationException;
 import java.net.URI;
-import java.security.Principal;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -32,8 +32,9 @@ public class CatalogApi {
     }
 
     @GetMapping("/sesion")
-    Map<String, String> session(Principal principal) {
-        return Map.of("usuario", principal.getName());
+    Map<String, String> session(HttpServletRequest request) {
+        return Map.of("usuario", request.getUserPrincipal().getName(),
+                "rol", request.isUserInRole("ADMIN") ? "ADMINISTRADOR" : "EMPLEADO");
     }
 
     @GetMapping("/categorias")

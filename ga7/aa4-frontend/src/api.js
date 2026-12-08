@@ -10,7 +10,7 @@ export async function api(path, options) {
     ? await response.json() : null;
   if (!response.ok) {
     const message = data?.mensaje || (response.status === 401 ? 'Inicie sesión para continuar.'
-      : response.status === 403 ? 'Su cuenta no tiene acceso al catálogo.'
+      : response.status === 403 ? 'Su cuenta no tiene acceso a esa operación.'
       : 'No fue posible completar la solicitud.');
     throw Object.assign(new Error(message), { status: response.status });
   }

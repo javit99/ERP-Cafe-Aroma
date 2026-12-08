@@ -1,0 +1,20 @@
+digraph Clases {
+  graph [rankdir=TB, bgcolor=transparent, pad=0.15, ranksep=0.38, nodesep=0.27]
+  node [shape=record, style=filled, fontname="DejaVu Sans", fontsize=12, color="#c4ae9d", fillcolor="#f8efe5", margin="0.15,0.11"]
+  edge [fontname="DejaVu Sans", fontsize=10, color="#725440", fontcolor="#533b2b", arrowsize=0.68]
+  api [label="{ErpApi|sale(), purchase(), adjust()\linicio(), report()\l}"]
+  catalog [label="{CatalogApi|list(), create(), update()\l}"]
+  service [label="{CommerceService|sale(), purchase(), adjust()\l}"]
+  products [label="{ProductService|get(), create(), validate()\l}"]
+  partners [label="{PartnerDirectory|list(), save(), requireActive()\l}"]
+  accounts [label="{AccountDirectory|register(), activeId()\l}"]
+  repo [label="{CommerceRepository|move(), insertSale()\linsertPurchase()\l}"]
+  dao [label="{ProductDao|find(), insert(), update()\l}"]
+  entity [label="{Product|id, code, price, currentStock\l}"]
+  api -> service
+  api -> products
+  catalog -> products
+  service -> {repo partners accounts}
+  products -> dao
+  dao -> entity
+}

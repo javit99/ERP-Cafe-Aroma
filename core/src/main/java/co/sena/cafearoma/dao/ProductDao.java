@@ -85,7 +85,13 @@ public final class ProductDao {
         try (Connection c = database.connect()) {
             c.setAutoCommit(false);
             try {
-                // El bloqueo evita una salida simultánea mientras se verifica el stock.
+                // Compras, ventas y eliminación adquieren primero el bloqueo de producto.
+                try (PreparedStatement s = c.prepareStatement("SELECT id_producto FROM producto WHERE id_producto=? FOR UPDATE")) {
+                    s.setLong(1, id);
+                    try (ResultSet r = s.executeQuery()) {
+                        if (!r.next()) { throw new ValidationException("El producto no existe."); }
+                    }
+                }
                 try (PreparedStatement s = c.prepareStatement("SELECT stock_actual FROM inventario WHERE id_producto=? FOR UPDATE")) {
                     s.setLong(1, id);
                     try (ResultSet r = s.executeQuery()) {

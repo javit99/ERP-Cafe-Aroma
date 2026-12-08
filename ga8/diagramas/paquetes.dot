@@ -1,0 +1,17 @@
+digraph Paquetes {
+  graph [rankdir=TB, bgcolor=transparent, pad=0.18, ranksep=0.35, nodesep=0.24]
+  node [shape=folder, style=filled, fontname="DejaVu Sans", fontsize=12, color="#c4ae9d", fillcolor="#f8efe5", margin="0.16,0.12"]
+  edge [fontname="DejaVu Sans", fontsize=10, color="#725440", fontcolor="#533b2b"]
+  ui [label="ga7/aa4-frontend/src\nVistas y cliente HTTP"]
+  spring [label="cafearoma.spring\nAPI del catálogo y seguridad"]
+  erp [label="cafearoma.spring.erp\nServicios de integración"]
+  service [label="cafearoma.service\nValidación de productos"]
+  core [label="cafearoma.dao\nAcceso a productos"]
+  data [label="cafearoma.config\nConexión JDBC"]
+  model [label="cafearoma.model\nEntidades del catálogo"]
+  ui -> spring [label="API"]
+  spring -> {service erp}
+  erp -> {service data}
+  service -> {core model}
+  core -> {data model}
+}

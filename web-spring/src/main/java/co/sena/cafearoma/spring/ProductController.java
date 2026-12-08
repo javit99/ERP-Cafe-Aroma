@@ -10,7 +10,7 @@ public class ProductController {
     private final ProductService service;
     public ProductController(ProductService service) { this.service = service; }
     @GetMapping("/login") public String login() { return "login"; }
-    @GetMapping("/") public String home() { return "redirect:/productos"; }
+    @GetMapping("/") public String home() { return "redirect:/catalogo/index.html"; }
     @GetMapping("/productos")
     public String list(@RequestParam(defaultValue="") String q, @RequestParam(defaultValue="") String from,
             @RequestParam(defaultValue="") String to, Model model, HttpServletResponse response) {

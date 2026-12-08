@@ -1,0 +1,13 @@
+digraph Navegacion {
+  graph [rankdir=TB, bgcolor=transparent, pad=0.18, ranksep=0.35, nodesep=0.25]
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, color="#c4ae9d", fillcolor="#f8efe5", margin="0.18,0.12"]
+  edge [fontname="DejaVu Sans", fontsize=10, color="#725440", fontcolor="#533b2b"]
+  access [label="Inicio de sesión"]
+  home [label="Panel de inicio"]
+  admin [label="Administrador\nProductos, Compras, Clientes, Proveedores,\nUsuarios y Reportes", fillcolor="#e7f2e9"]
+  common [label="Administrador y Empleado\nVentas e Inventario"]
+  end [label="Cerrar sesión"]
+  access -> home [label="  Cuenta válida"]
+  home -> {admin common}
+  {admin common} -> end
+}

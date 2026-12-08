@@ -1,0 +1,18 @@
+digraph Componentes {
+  graph [rankdir=TB, bgcolor=transparent, pad=0.2, ranksep=0.42, nodesep=0.26]
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=13, color="#c4ae9d", fillcolor="#f8efe5", margin="0.18,0.10"]
+  edge [fontname="DejaVu Sans", fontsize=11, color="#725440", fontcolor="#533b2b"]
+  ui [label="Navegador\nReact y vistas del ERP", fillcolor="#fcf7f1"]
+  security [label="Tomcat y Spring Security\nAutenticación, roles y CSRF"]
+  rest [label="API REST\nCatalogApi y ErpApi"]
+  catalog [label="Catálogo\nProductService"]
+  commerce [label="Compras, ventas e inventario\nCommerceService"]
+  directory [label="Clientes, proveedores y usuarios\nServicios de directorio"]
+  dao [label="Persistencia\nProductDao y JdbcTemplate"]
+  db [label="H2 o MySQL\nTablas del ERP", shape=cylinder, fillcolor="#e7f2e9", color="#9caea0"]
+  ui -> security [label="  HTTP y JSON"]
+  security -> rest
+  rest -> {catalog commerce directory}
+  {catalog commerce directory} -> dao
+  dao -> db [label="  JDBC y transacciones"]
+}

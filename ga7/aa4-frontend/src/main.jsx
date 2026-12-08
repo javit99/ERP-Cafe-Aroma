@@ -1,31 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, mutate, signIn, signOut } from './api.js';
+import { Notice, useRequest } from './shared.jsx';
+import { DashboardPage, InventoryPage, ReportsPage, TradePage } from './operations.jsx';
+import { AccountsPage, DirectoryPage } from './directory.jsx';
 import './styles.css';
 
 const emptyProduct = { code: '', name: '', categoryId: '', description: '', unit: 'unidad', price: '', minimumStock: '0', active: true };
 const units = ['unidad', 'gramo', 'kilogramo', 'litro', 'mililitro', 'paquete'];
 const money = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const currentRoute = () => window.location.hash.slice(1) || '/productos';
-
-function Notice({ message, success = false }) {
-  return message && <p role={success ? 'status' : 'alert'} className={success ? 'alert success' : 'alert'}>{message}</p>;
-}
-
-function useRequest(url) {
-  const [state, setState] = useState({ data: null, error: '', loading: true });
-  useEffect(() => {
-    const controller = new AbortController();
-    setState({ data: null, error: '', loading: true });
-    api(url, { signal: controller.signal })
-      .then(data => setState({ data, error: '', loading: false }))
-      .catch(error => {
-        if (error.name !== 'AbortError') setState({ data: null, error: error.message, loading: false });
-      });
-    return () => controller.abort();
-  }, [url]);
-  return state;
-}
+const currentRoute = () => window.location.hash.slice(1) || '/inicio';
 
 function LoginPage({ onLogin }) {
   const [error, setError] = useState('');
@@ -45,7 +29,7 @@ function LoginPage({ onLogin }) {
   }
   return <main className="login"><section className="card">
     <div className="eyebrow">Bienvenido</div><h1>Ingresa a tu espacio</h1>
-    <p className="muted">Administra el catálogo y consulta las existencias de tus productos.</p>
+    <p className="muted">Gestiona el catálogo, las existencias y las operaciones de Café Aroma.</p>
     <Notice message={error} />
     <form onSubmit={submit}>
       <div className="field"><label htmlFor="email">Correo electrónico</label><input id="email" name="email" type="email" autoComplete="username" required /></div>
@@ -164,16 +148,33 @@ function EditPage({ route, onDone }) {
   </main>;
 }
 
-function InventoryPage() {
-  const { data, error, loading } = useRequest('/inventario');
-  return <main><div className="eyebrow">Control de existencias</div><h1>Inventario</h1>
-    <p className="muted">Consulta el stock actual, el mínimo y las alertas por producto.</p>
-    <Notice message={error} />{loading && <p role="status">Consultando existencias…</p>}
-    {data && <section className="card"><div className="table-wrap" role="region" aria-label="Existencias" tabIndex={0}>
-      <table><thead><tr>{['Código','Producto','Stock actual','Mínimo','Estado'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-        <tbody>{data.map(item => <tr key={item.id}><td>{item.code}</td><td>{item.name}</td><td>{item.currentStock}</td><td>{item.minimumStock}</td><td>{item.belowMinimum ? 'Bajo mínimo' : 'Disponible'}</td></tr>)}</tbody></table>
-    </div></section>}
-  </main>;
+const navigation = [
+  ['/inicio', 'Inicio'],
+  ['/ventas', 'Ventas'],
+  ['/inventario', 'Inventario'],
+  ['/productos', 'Productos', true],
+  ['/compras', 'Compras', true],
+  ['/clientes', 'Clientes', true],
+  ['/proveedores', 'Proveedores', true],
+  ['/usuarios', 'Usuarios', true],
+  ['/reportes', 'Reportes', true],
+];
+
+function CurrentPage({ route, admin, status, onProductDone }) {
+  if (route === '/ventas') return <TradePage />;
+  if (route === '/inventario') return <InventoryPage admin={admin} />;
+  if (admin) {
+    if (route === '/compras') return <TradePage purchase key="compras" />;
+    if (route === '/clientes') return <DirectoryPage key="clientes" />;
+    if (route === '/proveedores') return <DirectoryPage supplier key="proveedores" />;
+    if (route === '/usuarios') return <AccountsPage />;
+    if (route === '/reportes') return <ReportsPage />;
+    if (route === '/productos/nuevo' || /^\/productos\/\d+\/(editar|eliminar)$/.test(route)) {
+      return <EditPage key={route} route={route} onDone={onProductDone} />;
+    }
+    if (route === '/productos') return <ProductsPage status={status} />;
+  }
+  return <DashboardPage admin={admin} />;
 }
 
 function App() {
@@ -189,23 +190,31 @@ function App() {
     api('/sesion').then(setSession).catch(() => {}).finally(() => setLoading(false));
     return () => window.removeEventListener('hashchange', updateRoute);
   }, []);
-  const validFormRoute = route === '/productos/nuevo' || /^\/productos\/\d+\/(editar|eliminar)$/.test(route);
+  const admin = session?.rol === 'ADMINISTRADOR';
   return <>
-    <header><div><a className="brand" href="#/productos">Café Aroma</a><div className="sub">Gestión comercial · Catálogo</div></div>
-      {session && <nav aria-label="Módulos"><a href="#/productos" aria-current={route.startsWith('/productos') ? 'page' : undefined}>Productos</a>
-        <a href="#/inventario" aria-current={route === '/inventario' ? 'page' : undefined}>Inventario</a>
+    <header><div><a className="brand" href="#/inicio">Café Aroma</a><div className="sub">Gestión comercial</div></div>
+      {session && <nav aria-label="Módulos">
+        {navigation.filter(([, , adminOnly]) => admin || !adminOnly).map(([path, name]) =>
+          <a key={path} href={'#' + path} aria-current={route === path || route.startsWith(path + '/') ? 'page' : undefined}>{name}</a>)}
         <button className="secondary" onClick={async () => {
-          try { await signOut(); setSession(null); setStatus(''); setError(''); window.location.hash = '/productos'; }
+          try {
+            await signOut();
+            window.history.replaceState(null, '', '#/inicio');
+            setRoute('/inicio');
+            setSession(null);
+            setStatus('');
+            setError('');
+          }
           catch (failure) { setError(failure.message); }
         }}>Cerrar sesión</button></nav>}
     </header>
     {error && <main><Notice message={error} /></main>}
     {loading ? <main><p role="status">Comprobando sesión…</p></main> : !session ? <LoginPage onLogin={setSession} />
-      : route === '/inventario' ? <InventoryPage />
-      : validFormRoute ? <EditPage key={route} route={route} onDone={message => { setStatus(message); window.location.hash = '/productos'; }} />
-      : <ProductsPage status={status} />}
-    <footer>ERP Café Aroma · Productos e inventario</footer>
+      : <CurrentPage route={route} admin={admin} status={status}
+          onProductDone={message => { setStatus(message); window.location.hash = '/productos'; }} />}
+    <footer>ERP Café Aroma</footer>
   </>;
+
 }
 
 createRoot(document.getElementById('root')).render(<App />);

@@ -1,5 +1,8 @@
 # ERP Café Aroma
 
+La aplicación web integrada se documenta en [GA8-AA1-EV01](ga8/README.md).
+
+
 Módulo de productos e inventario · AA3-EV01: Aplicación web con Spring Boot.
 
 Aprendiz: Javier Andres Guerrero Toro · Ficha 3336092 · SENA.

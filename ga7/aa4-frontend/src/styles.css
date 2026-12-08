@@ -8,3 +8,20 @@ button:disabled { opacity: .65; cursor: wait; }
   header { flex-wrap: wrap; gap: 12px; }
   nav { gap: 10px; width: 100%; }
 }
+
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 16px; }
+.summary-grid .card { margin: 4px 0 12px; }
+.summary-grid h2 { font-size: 15px; margin: 0 0 8px; }
+.total { display: block; font-size: 24px; color: var(--brown); }
+.chart { display: grid; gap: 8px; list-style: none; padding: 0; }
+.chart li { display: grid; grid-template-columns: 100px minmax(45px, 1fr) auto; gap: 12px; align-items: center; }
+.chart meter { width: 100%; }
+nav { font-size: 14px; }
+form.card h2, section.card h2 { margin-top: 0; }
+td .secondary { padding: 4px 12px; }
+@media print {
+  header, footer, .report-query, .report-actions { display: none; }
+  body, .card { background: white; color: black; }
+  main { margin: 0; }
+  .card { box-shadow: none; }
+}

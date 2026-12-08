@@ -1,0 +1,53 @@
+{
+  "folders": [{"path": ".."}],
+  "extensions": {
+    "recommendations": ["vscjava.vscode-java-pack"]
+  },
+  "settings": {
+    "files.encoding": "utf8",
+    "java.configuration.updateBuildConfiguration": "automatic"
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Compilar Café Aroma y ejecutar pruebas",
+        "type": "shell",
+        "command": "bash",
+        "args": ["ga8/construir.sh"],
+        "windows": {"command": ".\\ga8\\CONSTRUIR.bat", "args": []},
+        "options": {"cwd": "${workspaceFolder}"},
+        "group": {"kind": "build", "isDefault": true},
+        "problemMatcher": []
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "type": "java",
+        "request": "launch",
+        "name": "Café Aroma con base H2 local",
+        "mainClass": "co.sena.cafearoma.spring.CafeAromaApplication",
+        "projectName": "web-spring",
+        "cwd": "${workspaceFolder}",
+        "args": ["--server.address=127.0.0.1"],
+        "vmArgs": "-Duser.timezone=America/Bogota",
+        "env": {
+          "APP_PROFILE": "demo",
+          "DB_URL": "jdbc:h2:file:./data/cafe-aroma-ga8;MODE=MySQL;DATABASE_TO_LOWER=TRUE",
+          "APP_PASSWORD": "${input:claveLocal}"
+        }
+      }
+    ],
+    "inputs": [
+      {
+        "id": "claveLocal",
+        "type": "promptString",
+        "description": "Clave local inicial de administración, al menos ocho caracteres",
+        "password": true
+      }
+    ]
+  }
+}
