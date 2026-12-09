@@ -1,0 +1,19 @@
+digraph clases {
+  graph [rankdir=TB, bgcolor="transparent", nodesep=0.34, ranksep=0.42, pad=0.12];
+  node [shape=record, style=filled, fontname="Liberation Sans", fontsize=11, color="#C3AD9C", fillcolor="#FFF7E9", fontcolor="#392318", margin="0.11,0.09"];
+  edge [color="#755B4C", arrowsize=0.65, fontname="Liberation Sans", fontsize=9, fontcolor="#5D4536"];
+  activity [label="{MainActivity|session: Session|open(module)\ldashboard()\l}"];
+  view [label="{Views y pantallas|CatalogScreens\lTradeScreens\lDirectoryScreens\lReportScreen\l}"];
+  repo [label="{ErpRepository|login() · logout()\lproducts() · inventory()\lsell() · purchase()\lpartners() · users() · report()\l}"];
+  domain [label="{Dominio|Session · Role · Module\lInputs · ReportCsv\l}"];
+  transport [label="{Transport|request() · clearSession()\l}"];
+  http [label="{HttpTransport|HttpURLConnection\lCookieManager\l}"];
+  activity -> view [arrowtail=diamond, dir=both, arrowhead=none, label="compone"];
+  activity -> repo [label="coordina"];
+  view -> domain [label="valida"];
+  repo -> domain [label="recibe entradas"];
+  repo -> transport [label="delega"];
+  http -> transport [style=dashed, arrowhead=empty, label="implementa"];
+  {rank=same; view; repo;}
+  {rank=same; domain; transport;}
+}

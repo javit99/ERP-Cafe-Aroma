@@ -1,0 +1,12 @@
+digraph componentes {
+  graph [rankdir=TB, bgcolor="transparent", nodesep=0.29, ranksep=0.42, pad=0.13];
+  node [shape=component, style=filled, fontsize=12, fontname="Liberation Sans", fillcolor="#FFF7E9", color="#C3AD9C", fontcolor="#392318", margin="0.13,0.10"];
+  edge [color="#755B4C", arrowsize=0.7, fontname="Liberation Sans", fontsize=10, fontcolor="#5D4536"];
+  app [label="Aplicación Android\nKotlin, XML y repositorio móvil"];
+  server [label="Servidor Café Aroma\nSpring Boot, Tomcat y Spring Security"];
+  modules [label="Servicios ERP\nCatálogo, inventario, directorios y comercio"];
+  db [shape=cylinder, label="Datos\nH2 demo o MySQL"];
+  app -> server [label=" REST · JSON · sesión · CSRF "];
+  server -> modules [label=" servicios y autorización "];
+  modules -> db [label=" JDBC y transacciones "];
+}

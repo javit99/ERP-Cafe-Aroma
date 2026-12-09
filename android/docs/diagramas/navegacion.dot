@@ -1,0 +1,20 @@
+digraph navegacion {
+  graph [rankdir=TB, bgcolor="transparent", ranksep=0.42, nodesep=0.34, pad=0.12];
+  node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=11, color="#C3AD9C", fillcolor="#FFF7E9", fontcolor="#392318", margin="0.16,0.10"];
+  edge [color="#755B4C", fontname="Liberation Sans", arrowsize=0.7, fontsize=9.5, fontcolor="#5D4536"];
+  login [label="P-01 Autenticación\nConfigurar servidor · Ingresar"];
+  panel [label="P-04 Panel por perfil", fillcolor="#F4E0D2"];
+  error [label="P-03 Error y recuperación\nRevisar y corregir"];
+  admin [label="Administrador\nP-05 a P-12 · ocho módulos"];
+  staff [label="Empleado\nProductos · Inventario · Ventas\nClientes · Reportes operativos"];
+  form [label="P-02 Registro de usuarios\nDesde P-05 y con sesión administrativa"];
+  login -> panel [label=" acceso válido "];
+  login -> error [label=" acceso inválido "];
+  error -> login [style=dashed, label=" corregir "];
+  panel -> login [style=dashed, label=" cerrar sesión "];
+  panel -> admin;
+  panel -> staff;
+  admin -> form [label=" registrar "];
+  admin -> error [style=dashed, label=" validación "];
+  {rank=same; admin; staff;}
+}

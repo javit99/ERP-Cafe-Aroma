@@ -1,0 +1,17 @@
+digraph paquetes {
+  graph [rankdir=TB, bgcolor="transparent", ranksep=0.33, nodesep=0.45, pad=0.12];
+  node [shape=folder, style=filled, fontsize=11, fontname="Liberation Sans", color="#C3AD9C", fillcolor="#FFF7E9", fontcolor="#392318", margin="0.13,0.08"];
+  edge [style=dashed, color="#755B4C", arrowsize=0.65];
+  app [label="com.sena.erpcafearoma\nMainActivity"];
+  resources [label="res\nXML y recursos"];
+  presentation [label="presentation\nPantallas y controles"];
+  data [label="data\nAPI y transporte"];
+  domain [label="domain\nEntidades y reglas"];
+  app -> resources;
+  app -> presentation;
+  app -> data;
+  presentation -> data;
+  presentation -> domain;
+  data -> domain;
+  {rank=same; resources; presentation; data;}
+}

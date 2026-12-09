@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/screenContainer" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/cream">
+    <ScrollView android:id="@+id/loginScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:focusable="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/espresso" android:gravity="center_horizontal" android:orientation="vertical" android:paddingStart="24dp" android:paddingTop="34dp" android:paddingEnd="24dp" android:paddingBottom="28dp">
+                <ImageView android:layout_width="64dp" android:layout_height="64dp" android:contentDescription="Logo de ERP Café Aroma" android:src="@drawable/ic_coffee_bean" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="ERP Café Aroma" android:textColor="@color/cream" android:textSize="25sp" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="20dp" android:layout_marginTop="-22dp" android:layout_marginEnd="20dp" android:layout_marginBottom="24dp" android:background="@drawable/bg_card" android:elevation="4dp" android:orientation="vertical">
+                <TextView style="@style/ScreenTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bienvenido de nuevo" />
+                <TextView style="@style/FieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/loginEmail" android:text="Usuario o correo institucional" />
+                <EditText android:id="@+id/loginEmail" style="@style/InputField" android:autofillHints="username" android:hint="admin@cafearoma.co" android:imeOptions="actionNext" android:inputType="textEmailAddress" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center_vertical" android:orientation="horizontal">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:labelFor="@id/loginPassword" android:text="Contraseña" android:textColor="@color/espresso" android:textSize="14sp" android:textStyle="bold" />
+                    <Button android:id="@+id/btnTogglePassword" android:layout_width="wrap_content" android:layout_height="48dp" android:backgroundTint="@android:color/transparent" android:contentDescription="Mostrar contraseña" android:minWidth="72dp" android:text="Mostrar" android:textAllCaps="false" android:textColor="@color/terracotta" android:textStyle="bold" />
+                </LinearLayout>
+                <EditText android:id="@+id/loginPassword" style="@style/InputField" android:autofillHints="password" android:hint="Ingresa tu contraseña" android:imeOptions="actionDone" android:inputType="textPassword" />
+                <Button android:id="@+id/btnServer" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:backgroundTint="@android:color/transparent" android:text="Configurar servidor" android:textAllCaps="false" android:textColor="@color/terracotta" android:textStyle="bold" />
+                <Button android:id="@+id/btnLogin" style="@style/PrimaryButton" android:layout_marginTop="10dp" android:text="Iniciar sesión" android:textAllCaps="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <ScrollView android:id="@+id/registerScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:focusable="true" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/espresso" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="14dp" android:paddingTop="18dp" android:paddingEnd="20dp" android:paddingBottom="18dp">
+                <Button android:id="@+id/btnBackFromRegister" android:layout_width="52dp" android:layout_height="52dp" android:backgroundTint="@android:color/transparent" android:contentDescription="Volver al inicio de sesión" android:text="‹" android:textColor="@color/cream" android:textSize="34sp" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Registrar usuario" android:textColor="@color/cream" android:textSize="22sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Perfil Administrador" android:textColor="#E7D8C8" android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="20dp" android:background="@drawable/bg_card" android:orientation="vertical">
+                <TextView style="@style/SectionTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Datos personales y rol" />
+                <TextView style="@style/BodyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Todos los campos son obligatorios. La información se valida antes de guardar." />
+                <TextView style="@style/FieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/firstNames" android:text="Nombres *" />
+                <EditText android:id="@+id/firstNames" style="@style/InputField" android:autofillHints="personGivenName" android:hint="Ej. Laura Sofía" android:inputType="textPersonName" />
+                <TextView style="@style/FieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/lastNames" android:text="Apellidos *" />
+                <EditText android:id="@+id/lastNames" style="@style/InputField" android:autofillHints="personFamilyName" android:hint="Ej. Martínez Rojas" android:inputType="textPersonName" />
+                <TextView style="@style/FieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/documentId" android:text="Cédula *" />
+                <EditText android:id="@+id/documentId" style="@style/InputField" android:hint="Entre 6 y 10 números" android:inputType="number" android:maxLength="10" />
+                <TextView style="@style/FieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/birthDate" android:text="Fecha de nacimiento *" />
+                <EditText android:id="@+id/birthDate" style="@style/InputField" android:autofillHints="birthDateFull" android:hint="AAAA-MM-DD" android:inputType="date" />
+                <TextView style="@style/FieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/roleSpinner" android:text="Rol en el ERP *" />
+                <Spinner android:id="@+id/roleSpinner" android:layout_width="match_parent" android:layout_height="56dp" android:background="@drawable/bg_input" android:entries="@array/roles_array" android:paddingStart="12dp" android:paddingEnd="12dp" android:spinnerMode="dropdown" />
+                <TextView style="@style/FieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Correo electrónico *" android:labelFor="@+id/registerEmail" />
+                <EditText style="@style/InputField" android:id="@+id/registerEmail" android:hint="nombre@ejemplo.co" android:inputType="textEmailAddress" android:saveEnabled="false" />
+                <TextView style="@style/FieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Contraseña inicial *" android:labelFor="@+id/registerPassword" />
+                <EditText style="@style/InputField" android:id="@+id/registerPassword" android:hint="Mínimo 8 caracteres" android:inputType="textPassword" android:saveEnabled="false" />
+                <Button android:id="@+id/btnSaveUser" style="@style/PrimaryButton" android:layout_marginTop="24dp" android:text="Guardar usuario" android:textAllCaps="false" />
+                <Button android:id="@+id/btnClearRegister" style="@style/SecondaryButton" android:layout_marginTop="12dp" android:text="Limpiar formulario" android:textAllCaps="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <ScrollView android:id="@+id/errorScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:focusable="true" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="210dp" android:background="@color/espresso" android:gravity="center_horizontal" android:orientation="vertical" android:padding="28dp">
+                <TextView android:layout_width="68dp" android:layout_height="68dp" android:background="@drawable/bg_error" android:contentDescription="Advertencia" android:gravity="center" android:text="!" android:textColor="@color/terracotta" android:textSize="38sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center" android:text="No pudimos completar la acción" android:textColor="@color/cream" android:textSize="22sp" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="20dp" android:layout_marginTop="-18dp" android:layout_marginEnd="20dp" android:layout_marginBottom="24dp" android:background="@drawable/bg_card" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_error" android:orientation="vertical">
+                    <TextView android:id="@+id/errorTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="assertive" android:text="Se encontraron errores" android:textColor="@color/espresso" android:textSize="18sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/errorDetail" style="@style/BodyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Ningún dato fue guardado. Revisa la información y vuelve a intentarlo." android:accessibilityLiveRegion="polite" />
+                </LinearLayout>
+                <TextView style="@style/SectionTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="Cómo continuar" />
+                <TextView style="@style/BodyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="1. Lee la causa indicada.\n2. Regresa al formulario.\n3. Corrige el dato señalado.\n4. Envía nuevamente la información." />
+                <Button android:id="@+id/btnReviewError" style="@style/PrimaryButton" android:layout_marginTop="24dp" android:text="Revisar y corregir" android:textAllCaps="false" />
+                <Button android:id="@+id/btnErrorHome" style="@style/SecondaryButton" android:layout_marginTop="12dp" android:text="Volver al inicio" android:textAllCaps="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <ScrollView android:id="@+id/dashboardScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:focusable="true" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/espresso" android:orientation="vertical" android:paddingStart="24dp" android:paddingTop="20dp" android:paddingEnd="24dp" android:paddingBottom="18dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="Logo de ERP Café Aroma" android:src="@drawable/ic_coffee_bean" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ERP Café Aroma" android:textColor="@color/cream" android:textSize="18sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#E7D8C8" android:textSize="13sp" android:id="@+id/dashboardIdentity" />
+                    </LinearLayout>
+                    <Button android:id="@+id/btnLogout" android:layout_width="96dp" android:layout_height="48dp" android:background="@drawable/bg_secondary_button" android:text="Salir" android:textAllCaps="false" android:textColor="@color/espresso" android:textStyle="bold" />
+                </LinearLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="" android:textColor="@color/cream" android:textSize="25sp" android:textStyle="bold" android:id="@+id/dashboardHeading" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_marginTop="18dp" android:layout_marginEnd="14dp" android:layout_marginBottom="24dp" android:orientation="vertical">
+                <LinearLayout android:id="@+id/dashboardMetrics" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginBottom="14dp" />
+                <TextView style="@style/SectionTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Módulos disponibles" />
+                <GridLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="2" android:orientation="horizontal" android:useDefaultMargins="false" android:id="@+id/moduleGrid">
+                    <Button android:id="@+id/btnUsers" style="@style/ModuleButton" android:text="Usuarios" android:textAllCaps="false" />
+                    <Button android:id="@+id/btnProducts" style="@style/ModuleButton" android:text="Productos" android:textAllCaps="false" />
+                    <Button android:id="@+id/btnInventory" style="@style/ModuleButton" android:text="Inventario" android:textAllCaps="false" />
+                    <Button android:id="@+id/btnSales" style="@style/ModuleButton" android:text="Ventas" android:textAllCaps="false" />
+                    <Button android:id="@+id/btnPurchases" style="@style/ModuleButton" android:text="Compras" android:textAllCaps="false" />
+                    <Button android:id="@+id/btnCustomers" style="@style/ModuleButton" android:text="Clientes" android:textAllCaps="false" />
+                    <Button android:id="@+id/btnSuppliers" style="@style/ModuleButton" android:text="Proveedores" android:textAllCaps="false" />
+                    <Button android:id="@+id/btnReports" style="@style/ModuleButton" android:text="Reportes" android:textAllCaps="false" />
+                </GridLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <ScrollView android:id="@+id/moduleScreen" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:visibility="gone">
+        <LinearLayout android:id="@+id/moduleContent" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+</FrameLayout>

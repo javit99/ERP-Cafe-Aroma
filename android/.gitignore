@@ -1,0 +1,9 @@
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+**/build/
+
+# The server ignores its runtime data directory. Android data packages hold source code.
+!/app/src/**/data/
